@@ -101,10 +101,6 @@ class TestFractalActionTapTempo(unittest.TestCase):
 
         self.assertEqual([c["mapping"] for c in appl.client.register_calls], [MAPPING_TEMPO_BEAT()])
 
-        period = MockPeriodCounter()
-        period.interval = 100
-        cb._FractalTapTempoCallback__flash = period
-
         action.update_displays()
         self.assertEqual(switch.brightnesses[0], LED_DIM)
         self.assertEqual(switch.colors[0], COLOR_UTILITY)
@@ -114,27 +110,27 @@ class TestFractalActionTapTempo(unittest.TestCase):
         action.release()
         self.assertEqual(appl.client.set_calls, [{ "mapping": MAPPING_TAP_TEMPO(), "value": 0 }])
 
-        # Beat: flash
+        # Beat: LED toggles to bright
         MAPPING_TEMPO_BEAT().parse(push_message(0x10))
         action.update_displays()
         self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
-        self.assertEqual(period.num_reset_calls, 1)
 
-        # Same beat value: no new flash
+        # Same beat value (other updates): no change
         action.update_displays()
-        self.assertEqual(period.num_reset_calls, 1)
+        self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
 
-        period.passed = 100
+        # Periodic updates do not change the LED
         cb.update()
         self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
 
-        period.passed = 101
-        cb.update()
+        # Next beat: dim, then bright again
+        MAPPING_TEMPO_BEAT().parse(push_message(0x10))
+        action.update_displays()
         self.assertEqual(switch.brightnesses[0], LED_DIM)
 
-        # Not flashing: no update
-        cb.update()
-        self.assertEqual(switch.brightnesses[0], LED_DIM)
+        MAPPING_TEMPO_BEAT().parse(push_message(0x10))
+        action.update_displays()
+        self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
 
     def test_bpm_label(self):
         action = TAP_TEMPO(label = FractalLabel.BPM)

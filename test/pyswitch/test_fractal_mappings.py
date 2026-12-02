@@ -309,7 +309,7 @@ class TestFractalParameterMapping(unittest.TestCase):
     def test_parse_length(self):
         mapping = FractalMappings.TUNER_NOTE()
 
-        self.assertEqual(mapping.parse(push_message(0x11, [4, 0, 63])), True)
+        self.assertEqual(mapping.parse(push_message(0x11, [7, 0, 63])), True)
         self.assertEqual(mapping.value, 4)
 
         # Tuner on/off set message (with checksum) is not parsed
@@ -594,7 +594,12 @@ class TestFractalTunerMappings(unittest.TestCase):
         mapping = FractalMappings.TUNER_NOTE()
 
         self.assertEqual(mapping.parse(push_message(0x11, [11, 5, 63])), True)
-        self.assertEqual(mapping.value, 11)
+        self.assertEqual(mapping.value, 8)
+
+        # The device counts from A (0 = A), the value from C (0 = C)
+        for device_note, value in ((0, 9), (2, 11), (3, 0), (7, 4)):
+            self.assertEqual(mapping.parse(push_message(0x11, [device_note, 0, 63])), True)
+            self.assertEqual(mapping.value, value)
 
     def test_deviance(self):
         mapping = FractalMappings.TUNER_DEVIANCE()

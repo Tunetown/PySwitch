@@ -1,6 +1,7 @@
 /**
  * Tuner of the virtual Fractal client. While on, it pushes tuner data continuously
  * (if Send Realtime Sysex is on): F0 00 01 74 <model> 11 nn ss cc F7 (no checksum).
+ * The note is kept with 0 = C (like PySwitch) and sent with 0 = A (like the device).
  */
 class VirtualFractalTuner {
 
@@ -36,7 +37,7 @@ class VirtualFractalTuner {
             FractalClient.createSysex(
                 this.#client.model.modelByte,
                 VirtualFractalProtocol.FN_TUNER,
-                [this.note, this.string(), 63 + this.cents],
+                [(this.note + 3) % 12, this.string(), 63 + this.cents],     // The device counts the notes from A
                 false
             ),
             "Tuner Data"

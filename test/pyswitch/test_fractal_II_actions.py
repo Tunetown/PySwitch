@@ -761,10 +761,6 @@ class TestFractalIITapTempo(unittest.TestCase):
         appl, switch, label = setup_action(action)
         beat = FractalIIMappings.TEMPO_BEAT()
 
-        period = MockPeriodCounter()
-        period.interval = 100
-        action.callback._FractalIITapTempoCallback__flash = period
-
         self.assertEqual([c["mapping"] for c in appl.client.register_calls], [beat])
 
         action.update_displays()
@@ -774,22 +770,24 @@ class TestFractalIITapTempo(unittest.TestCase):
         action.push()
         self.assertEqual(set_calls(appl), [(FractalIIMappings.TAP_TEMPO(14, 0), 127)])
 
-        # Beat: flash
+        # Beat: LED toggles to bright
         beat.value = 1
         action.update_displays()
         self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
-        self.assertEqual(period.num_reset_calls, 1)
 
+        # Same beat value and periodic updates: no change
         action.update_displays()
-        self.assertEqual(period.num_reset_calls, 1)
-
-        period.passed = 100
         action.callback.update()
         self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
 
-        period.passed = 101
-        action.callback.update()
+        # Next beats: dim, bright
+        beat.value = 2
+        action.update_displays()
         self.assertEqual(switch.brightnesses[0], LED_DIM)
+
+        beat.value = 3
+        action.update_displays()
+        self.assertEqual(switch.brightnesses[0], LED_BRIGHT)
 
     def test_bpm(self):
         action = TAP_TEMPO(label = FractalIILabel.BPM, cc = 30, midi_channel = 2)

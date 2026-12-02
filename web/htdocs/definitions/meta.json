@@ -1130,15 +1130,6 @@
                         ]
                     },
                     {
-                        "name": "flash_millis",
-                        "type": "int",
-                        "advanced": 1,
-                        "range": {
-                            "min": 10,
-                            "max": 1000
-                        }
-                    },
-                    {
                         "name": "step_width",
                         "type": "any",
                         "advanced": 1
@@ -3035,15 +3026,6 @@
                                 "value": "FractalIIPresetLoad.CURRENT"
                             }
                         ]
-                    },
-                    {
-                        "name": "flash_millis",
-                        "type": "int",
-                        "advanced": 1,
-                        "range": {
-                            "min": 10,
-                            "max": 1000
-                        }
                     },
                     {
                         "name": "block",

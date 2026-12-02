@@ -285,6 +285,7 @@ class FractalParameterMapping(ClientParameterMapping):
     VALUE_14BIT = 1          # Two 7-bit bytes, LS first
     VALUE_STRING = 2         # 32 characters, cut at the first NUL and trimmed
     VALUE_RAW = 3            # Payload up to the checksum as bytes
+    VALUE_NOTE = 4           # Tuner note: the device counts from A (0 = A, 1 = Bb, ...), the value from C (0 = C)
 
     # Singleton factory
     @staticmethod
@@ -383,6 +384,9 @@ class FractalParameterMapping(ClientParameterMapping):
 
         elif value_type == self.VALUE_STRING:
             return _decode_name(midi_message, index)
+
+        elif value_type == self.VALUE_NOTE:
+            return (midi_message[index] + 9) % 12
 
         return bytes(midi_message[index:-2])
 
@@ -668,12 +672,13 @@ class FractalMappings:
             length = 10
         )
 
-    # Tuner note (0-11, push data)
+    # Tuner note (0-11, 0 = C, push data)
     @staticmethod
     def TUNER_NOTE():
         return FractalParameterMapping.get(
             name = "Tuner Note",
             response = _response(0x11),
+            value_type = FractalParameterMapping.VALUE_NOTE,
             length = 10
         )
 

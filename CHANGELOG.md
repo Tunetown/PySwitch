@@ -1,3 +1,15 @@
+# PySwitch v2.4.13
+- Bug fixes:
+    - Fractal client (FM3, FM9, Axe-Fx III): the tuner showed the note three semitones too high (for example G instead of E). The device counts the notes from A, PySwitch from C.
+    - Fractal and Axe-Fx II clients: the LED of TAP_TEMPO flashed irregularly or seemed to hang, because the end of each flash depended on the update interval. The LED now toggles between bright and dim on every beat. The parameter flash_millis has been removed.
+
+- Examples:
+    - Removed the Fractal example "Full Featureset" for the MIDICaptain 10: it left too little free RAM on the controller.
+
+### Emulator 2.4.13.20
+- Virtual Fractal client: the tuner sends the note counted from A, like the real devices.
+
+
 # PySwitch v2.4.12
 - Features
     - Added **experimental** support for the **Fractal Audio AM4** (client fractal_am4) via TRS MIDI: preset, bank and scene selection with names, effect bypass of the 4 slots with block names, the AM4 footswitch modes, and display callbacks for the preset and scene name. The AM4 has no official MIDI spec for controllers; only messages confirmed by the community on real hardware are used. The tuner is switched via a CC assigned on the AM4.

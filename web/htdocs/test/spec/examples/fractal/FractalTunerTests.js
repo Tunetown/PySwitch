@@ -14,6 +14,15 @@ class FractalTunerTests extends FractalTestBase {
         await this.ticks();
         expect(await this.tunerShown()).toBe(true);
 
+        // Note name (the device sends the note with 0 = A)
+        this.client.tuner.setNote(4);
+        await this.ticks();
+        expect(await this.tunerNote()).toBe("E");
+
+        this.client.tuner.setNote(9);
+        await this.ticks();
+        expect(await this.tunerNote()).toBe("A");
+
         // Push data stops: tuner display ends after the timeout (1.5 s)
         this.client.tuner.setEnabled(false);
         await this.ticks(25);
@@ -33,5 +42,14 @@ class FractalTunerTests extends FractalTestBase {
         await this.press(offSwitchName);
         expect(this.client.tuner.enabled).toBe(false);
         expect(await this.tunerShown()).toBe(false);
+    }
+
+    /**
+     * Returns the note name shown on the tuner display
+     */
+    async tunerNote() {
+        return await this.python(`
+            runner.controller.ui._UiController__current_splash_element.label_note.text
+        `);
     }
 }
