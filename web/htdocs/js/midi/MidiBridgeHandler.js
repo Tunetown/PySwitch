@@ -151,7 +151,12 @@ class MidiBridgeHandler {
     #listenTo(input, bridge) {
         this.#midi.addListener(
             bridge.midiListener = new MidiListener(input.name, async function(data) {
-                await bridge.receive(Array.from(data));
+                try {
+                    await bridge.receive(Array.from(data));
+                } catch (error) {
+                    if (bridge.throwExceptionsOnReceive) await bridge.onError(error);
+                    throw error;
+                }
             })
         );
     }
