@@ -144,6 +144,8 @@ class FractalEffectCallback(FractalCallback):
             if target != None and target != current:
                 self.__previous_channel = current
                 self.__set_channel(target)
+                if self.__second_press == FractalSecondPress.SMART_BYPASS and not self.__engaged:
+                    self.__set_bypass(True)
 
         self.update_displays()
 
@@ -208,7 +210,19 @@ class FractalEffectCallback(FractalCallback):
     # Keeps the local state until the next dump has been received (the next answer is skipped, as it can
     # answer a request sent before the set message)
     def __set_feedback(self):
-        self.__mapping.feedback(self.__mapping.value)
+        dump = self.__mapping.value
+        if dump != None and self.__present:
+            updated_dump = bytearray(dump)
+            for i in range(0, len(updated_dump) - 2, 3):
+                if updated_dump[i] + 128 * updated_dump[i + 1] != self.__id:
+                    continue
+
+                data = updated_dump[i + 2]
+                updated_dump[i + 2] = (data & 0x70) | (0 if self.__engaged else 1) | (self.__current_channel << 1)
+                dump = bytes(updated_dump)
+                break
+
+        self.__mapping.feedback(dump)
         self.__evaluated_dump = self.__mapping.value
 
     # Reads the block state from the status dump (if it changed and no local feedback is active)
