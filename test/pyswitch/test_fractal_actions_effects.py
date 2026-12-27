@@ -264,6 +264,46 @@ class TestFractalActionEffectChannel(unittest.TestCase):
         action.update_displays()
         self.assertEqual(switch.brightnesses[0], LED_DIM)
 
+    def test_select_smart_bypass_shared_between_switches(self):
+        action_a = EFFECT_CHANNEL_SELECT(FractalBlock.AMP, FractalChannel.A, second_press = FractalSecondPress.SMART_BYPASS)
+        action_b = EFFECT_CHANNEL_SELECT(FractalBlock.AMP, FractalChannel.B, second_press = FractalSecondPress.SMART_BYPASS)
+        appl, _, _ = setup_action(action_a)
+
+        switch_b = MockFootswitch(pixels = [0], actions = [action_b])
+        label_b = DisplayLabel(layout = { "font": "foo", "backColor": (0, 0, 0) })
+        action_b.label = label_b
+        action_b.init(appl, switch_b)
+
+        mapping = FractalMappings.STATUS_DUMP()
+        mapping.value = dump([(AMP_1, False, 0, 4)])
+
+        action_a.push()
+        action_b.update_displays()
+        self.assertFalse(action_b.callback.engaged)
+        self.assertEqual(action_b.callback.channel, FractalChannel.A)
+
+        action_b.push()
+        self.assertTrue(action_b.callback.engaged)
+        self.assertEqual(action_b.callback.channel, FractalChannel.B)
+        self.assertEqual(switch_b.brightnesses[0], LED_BRIGHT)
+        self.assertEqual(
+            [(call["mapping"], call["value"]) for call in appl.client.set_calls],
+            [
+                (MAPPING_BLOCK_BYPASS(AMP_1), 0),
+                (MAPPING_BLOCK_CHANNEL(AMP_1), FractalChannel.B),
+                (MAPPING_BLOCK_BYPASS(AMP_1), 1)
+            ]
+        )
+
+        action_a.update_displays()
+        self.assertTrue(action_a.callback.engaged)
+        self.assertEqual(action_a.callback.channel, FractalChannel.B)
+
+        action_b.push()
+        self.assertFalse(action_b.callback.engaged)
+        self.assertEqual(action_b.callback.channel, FractalChannel.B)
+        self.assertEqual(switch_b.brightnesses[0], LED_DIM)
+
     def test_select_previous_channel(self):
         action = EFFECT_CHANNEL_SELECT(FractalBlock.AMP, FractalChannel.B, second_press = FractalSecondPress.PREVIOUS_CHANNEL)
         appl, switch, label = setup_action(action)

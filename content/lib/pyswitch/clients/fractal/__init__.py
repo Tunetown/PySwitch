@@ -64,7 +64,7 @@ class FractalPresetLoad:
 
 # 2nd Press option of EFFECT_CHANNEL_SELECT
 class FractalSecondPress:
-    SMART_BYPASS = 1           # Pressing the active channel engages/bypasses the block
+    SMART_BYPASS = 1           # Toggles bypass on the active channel; selecting a channel engages a bypassed block
     PREVIOUS_CHANNEL = 2       # Pressing the active channel selects the previous channel
 
 
